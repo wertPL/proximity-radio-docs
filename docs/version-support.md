@@ -22,7 +22,7 @@ Players using the optional [Client Mod](client-mod.md) need the matching Fabric 
 
 | Client Mod JAR | Minecraft range | Java | Protocol |
 | --- | --- | --- | --- |
-| `ProximityRadioClient-1.21-1.1.0.jar` | `1.21.7`–`1.21.11` | `21` | `4` |
+| `ProximityRadioClient-1.21-1.1.1.jar` | `1.21.7`–`1.21.11` | `21` | `4` |
 | `ProximityRadioClient-26.1-26.4-1.1.1.jar` | `26.1`–`26.4.1` | `25` | `4` |
 
 Incompatible client builds are ignored and safely fall back to vanilla resource-pack playback.

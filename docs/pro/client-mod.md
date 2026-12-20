@@ -27,7 +27,7 @@ When set to `false`, every player uses vanilla resource-pack playback even if th
 
 | Client Mod JAR | Minecraft range | Java | Protocol |
 | --- | --- | --- | --- |
-| `ProximityRadioClient-1.21-1.1.0.jar` | `1.21.7`–`1.21.11` | `21` | `4` |
+| `ProximityRadioClient-1.21-1.1.1.jar` | `1.21.7`–`1.21.11` | `21` | `4` |
 | `ProximityRadioClient-26.1-26.4-1.1.1.jar` | `26.1`–`26.4.1` | `25` | `4` |
 
 Plugin `1.1.2` uses protocol `4`. Older incompatible client builds safely fall back to vanilla playback.
