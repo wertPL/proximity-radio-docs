@@ -1892,7 +1892,7 @@ def render_page_html(
         )
     else:
         ext_links_html = (
-            '<a class="ext-pill" href="https://modrinth.com/plugin/proximity-radio" target="_blank" rel="noopener">Modrinth</a>'
+            '<a class="ext-pill" href="https://modrinth.com/plugin/proximity-radio-free" target="_blank" rel="noopener">Modrinth</a>'
             '<a class="ext-pill" href="https://modrinth.com/mod/proximity-radio-client" target="_blank" rel="noopener">Client Mod</a>'
             '<a class="ext-pill ext-pill-pro" href="https://builtbybit.com/resources/proximity-radio-pro.117753/" target="_blank" rel="noopener">GET PRO</a>'
             '<a class="ext-pill" href="https://discord.com/invite/sD4HvQh8P4" target="_blank" rel="noopener">Discord</a>'

@@ -9,7 +9,7 @@
 
 ## Official Links
 
-- **Modrinth (Free Plugin):** [modrinth.com/plugin/proximity-radio](https://modrinth.com/plugin/proximity-radio)
+- **Modrinth (Free Plugin):** [modrinth.com/plugin/proximity-radio-free](https://modrinth.com/plugin/proximity-radio-free)
 - **Client Mod:** [modrinth.com/mod/proximity-radio-client](https://modrinth.com/mod/proximity-radio-client)
 - **GET PRO:** [builtbybit.com/resources/proximity-radio-pro.117753](https://builtbybit.com/resources/proximity-radio-pro.117753/)
 - **Discord Support:** [discord.com/invite/sD4HvQh8P4](https://discord.com/invite/sD4HvQh8P4)
