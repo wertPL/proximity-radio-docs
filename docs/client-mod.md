@@ -1,53 +1,55 @@
 # Optional Client Mod
 
-[Proximity Radio Client](https://modrinth.com/mod/proximity-radio-client) is optional. Players without it continue through the vanilla resource-pack path.
+[Proximity Radio Client](https://modrinth.com/mod/proximity-radio-client) is an optional Fabric mod. Players without it use standard vanilla resource-pack playback.
 
-## What the client adds
+## Features
 
-- exact joining at the current track position;
-- responsive seeking and synchronized position updates;
-- pause, resume, and stop control without losing server state;
-- mod-side spatial and directional playback;
-- local extraction of track audio from the same generated resource-pack ZIP;
-- correct stop behavior when disconnecting from the server.
-- synchronized automatic track transitions across Pro connected radio speakers.
+- Exact joining at the current track timestamp.
+- Responsive seeking and synchronized position updates.
+- Pause, resume, and stop controls without losing server state.
+- Spatial and directional playback using configured falloff curves.
+- Automatic audio extraction from the server's resource-pack ZIP (or direct streaming in `BUILTIN` mode).
+- Clean playback stop on disconnect.
 
-The server still controls the radio. The mod cannot add tracks, tiers, or change playback without a server command.
+The server remains authoritative for tracks, tiers, permissions, and playback state.
 
-## Enable or disable support
+## Enable or Disable
 
 ```yaml
 client-mod:
   enabled: true
 ```
 
-When disabled, every player uses the vanilla resource-pack behavior even if the mod is installed.
+When set to `false`, every player uses vanilla resource-pack playback even if the mod is installed.
 
-## Install for players
+## Supported Builds
 
-1. Use a compatible Fabric installation for the player's Minecraft version.
-2. Install the matching Proximity Radio Client build.
+| Client Mod JAR | Minecraft range | Java | Protocol |
+| --- | --- | --- | --- |
+| `ProximityRadioClient-1.21-1.1.0.jar` | `1.21.7`–`1.21.11` | `21` | `4` |
+| `ProximityRadioClient-26.1-26.4-1.1.1.jar` | `26.1`–`26.4.1` | `25` | `4` |
+
+Plugin `1.1.2` uses protocol `4`. Older incompatible client builds safely fall back to vanilla playback.
+
+## Player Installation
+
+1. Install Fabric Loader and Fabric API for the player's Minecraft version.
+2. Put the matching Proximity Radio Client JAR into `.minecraft/mods/`.
 3. Join the server.
-4. Run `/radio status` and check that the client is detected.
+4. Run `/radio status` to confirm client detection.
 
-The direct client page is also available through `/radio mod`.
+Players can also get the download link in-game with `/radio mod`.
 
-The plugin and client mod must use compatible protocol versions. Incompatible client builds safely fall back to vanilla playback.
+## Resource-Pack Relationship
 
-In Pro connected groups, the client keeps every physical source on the same playback timeline.
+No separate audio host is required:
 
-## Resource-pack relationship
+- In `EXTERNAL` mode, the mod downloads the configured standalone ZIP and extracts the track.
+- In `BUILTIN` mode, the mod streams directly from `/audio/<track>.ogg`.
+- When ItemsAdder owns pack delivery, the plugin passes the combined ItemsAdder ZIP URL through the ItemsAdder API and the mod extracts `assets/proximityradio` tracks from it. If ItemsAdder has no valid URL yet, the plugin falls back to its own configured host and logs a warning.
 
-Normally, the client mod does not require a second audio host. It obtains the required OGG track from the pack URL selected by the server.
+See [ItemsAdder Hosting](itemsadder-hosting.md) for the build order.
 
-In `EXTERNAL` mode, the configured URL must return the standalone generated radio ZIP directly. In `BUILTIN` mode, the mod uses the plugin's direct `/audio/<track>.ogg` endpoint.
+## Mixed Servers
 
-When ItemsAdder owns resource-pack delivery, Proximity Radio reads the current combined-pack URL through the official ItemsAdder API. The client mod downloads that ZIP and extracts its `assets/proximityradio` track. If ItemsAdder has no valid URL yet, the mod falls back to the hosting source configured in Proximity Radio and the server logs a warning.
-
-See [Hosting with ItemsAdder](itemsadder-hosting.md) for both hosting paths and the exact rebuild order.
-
-## Mixed servers
-
-Modded and vanilla users can listen to the same placed radio. The active track, loop, shuffle, queue, volume, and range remain shared. Only delivery and timestamp accuracy differ.
-
-See [Controls and Synchronization](controls-sync.md) for vanilla join modes and synchronization points.
+Modded and vanilla players can listen to the same radio at the same time. Active track, loop, shuffle, queue, volume, and range stay shared. See [Controls and Sync](controls-sync.md) for `vanilla-join-behavior`.

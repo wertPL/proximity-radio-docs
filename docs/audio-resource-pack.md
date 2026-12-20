@@ -1,21 +1,24 @@
 # Tracks and Resource Pack
 
-Run `/radio zip` after changing the music library. The command scans the source files, converts non-OGG audio, reads track metadata, updates `tracks.yml`, and builds the Minecraft resource pack.
+Run `/radio zip` whenever you change files in `tracks/`. The command scans source audio, converts non-OGG files, reads track metadata, updates `tracks.yml`, and builds `resourcepack.zip`.
 
-## Supported source formats
+## Limits
 
-The default scan list is:
+- Up to **12** tracks in `tracks/`.
+- Maximum length of **6 minutes** per track.
+
+## Supported Source Formats
 
 ```yaml
 audio:
   supported-input-formats: [ogg, mp3, wav, flac, m4a, aac, opus, wma, aiff, aif]
 ```
 
-Ready-to-use OGG Vorbis files are copied and inspected directly. Other formats are converted to OGG with FFmpeg.
+OGG Vorbis files are copied and inspected directly. Other formats are converted to OGG using FFmpeg.
 
-## Track IDs and metadata
+## Track IDs and Metadata
 
-The filename becomes a lowercase track ID:
+Filenames are normalized into lowercase track IDs:
 
 | Source file | Track ID |
 | --- | --- |
@@ -23,11 +26,9 @@ The filename becomes a lowercase track ID:
 | `DJ-Test #2.mp3` | `dj_test_2` |
 | `Café.wav` | `cafe` |
 
-Embedded title and artist metadata is used when available. Otherwise, the original filename becomes the title. Duplicate normalized IDs receive numeric suffixes.
+Embedded title and artist tags are used when present; otherwise the original filename becomes the title. Duplicate normalized IDs receive numeric suffixes. Manage tracks through `tracks/` and `/radio zip` rather than adding entries directly to `tracks.yml`.
 
-Add or remove audio files in `tracks/`, then run `/radio zip` again. Do not add new tracks manually to `tracks.yml`.
-
-## Conversion settings
+## Conversion Settings
 
 ```yaml
 audio:
@@ -37,35 +38,31 @@ audio:
   cache-converted-audio: true
 ```
 
-- `channels: 1` produces mono audio and is recommended for positional sound.
-- `sample-rate: 44100` works with all supported server versions.
-- `vorbis-quality` accepts `0` through `10`; higher values increase quality and file size.
-- `cache-converted-audio` reuses OGG output when the source file has not changed.
+- `channels: 1` outputs mono audio, recommended for positional playback.
+- `sample-rate: 44100` matches supported Minecraft versions.
+- `vorbis-quality` accepts `0`–`10`; higher values improve quality and increase ZIP size.
+- `cache-converted-audio` reuses converted OGG files when the source file has not changed.
 
 ## FFmpeg and FFprobe
 
-If a non-OGG source requires conversion, the plugin searches the server PATH and common installation locations. When tools are unavailable, it attempts to download the correct Windows x64, Linux x64, or Linux ARM64 build into the plugin's `tools/` directory.
+When non-OGG files need conversion, the plugin checks `PATH` and common system paths. If neither tool is found, it downloads the matching Windows x64, Linux x64, or Linux ARM64 build into `plugins/ProximityRadioFree/tools/`.
 
-If automatic installation is blocked by the hosting provider:
+If your host blocks automatic downloads:
 
 1. Download FFmpeg and FFprobe from [ffmpeg.org](https://ffmpeg.org/download.html).
-2. Put both executables in `plugins/<edition>/tools/`.
-3. On Linux, ensure both files are executable.
+2. Place both binaries in `plugins/ProximityRadioFree/tools/`.
+3. On Linux, mark both files executable.
 4. Run `/radio zip` again.
 
-OGG-only libraries do not require FFmpeg or FFprobe.
+OGG-only libraries do not need FFmpeg or FFprobe.
 
-Run `/radio zip` again after:
+Rebuild with `/radio zip` after adding, replacing, renaming, or removing tracks, or after changing a tier's maximum sound distance.
 
-- adding, replacing, renaming, or deleting tracks;
-- changing maximum radio distances;
-- updating from a build that changes generated sound definitions.
-
-## Hosting modes
+## Hosting Modes
 
 ### External
 
-`EXTERNAL` is the default. Upload the ZIP to a host that provides a direct HTTP or HTTPS response:
+`EXTERNAL` is the default. Host `resourcepack.zip` at a direct HTTP or HTTPS link:
 
 ```yaml
 resource-pack:
@@ -74,7 +71,7 @@ resource-pack:
     url: "https://cdn.example.com/resourcepack.zip"
 ```
 
-Links to a web page, cloud-drive preview, or permission screen will not work. The URL must return the ZIP itself.
+Web preview pages, cloud-drive viewer links, or permission-gated downloads do not work. The URL must return the ZIP bytes directly.
 
 ### Built-in
 
@@ -86,12 +83,12 @@ resource-pack:
     public-url: "https://radio.example.com/resourcepack.zip"
 ```
 
-The plugin listens on `port`, while `public-url` is sent to players. The plugin cannot discover your public domain, reverse proxy, firewall, or NAT mapping.
+The plugin binds to `port` and sends `public-url` to players. It cannot detect your public IP, domain, firewall rules, reverse proxy, or NAT setup.
 
 !!! warning "Local addresses"
-    `127.0.0.1` works only when the Minecraft client runs on the server computer. It is not a public address.
+    `127.0.0.1` only works when the Minecraft client runs on the same machine as the server.
 
-## Required pack behavior
+## Required Pack Behavior
 
 ```yaml
 resource-pack:
@@ -100,10 +97,10 @@ resource-pack:
   send-on-join: true
   join-delay-ticks: 20
   notify-on-load: false
+  build-progress-notification-interval-seconds: 15
 ```
 
-When `integrations.itemsadder.delegate-resource-pack-delivery` is active, ItemsAdder controls the vanilla pack URL, prompt, resending, and required-pack behavior. Configure `resource-pack.kick-player-on-decline` in ItemsAdder; it applies to players with and without the optional client mod. Proximity Radio still uses its hosting configuration as the mod's separate audio source.
-
-Follow [Hosting with ItemsAdder](itemsadder-hosting.md) when both plugins are installed. The combined ItemsAdder pack and the optional mod's standalone radio-audio source have different responsibilities.
-
-Vanilla radio playback waits until Minecraft confirms that the pack loaded. When the pack is required, refusal and download failure use the configured grace period before disconnecting the player.
+- `build-progress-notification-interval-seconds` controls how often `/radio zip` posts progress updates in chat (`1`–`3600` seconds).
+- Vanilla playback waits until Minecraft reports that the pack loaded.
+- When `required: true`, decline or download failure disconnects the player after `required-kick-delay-seconds`.
+- When ItemsAdder owns pack delivery, ItemsAdder handles prompts, resending, and decline/failure kicks. See [ItemsAdder Hosting](itemsadder-hosting.md).

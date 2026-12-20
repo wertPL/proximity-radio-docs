@@ -1,92 +1,84 @@
-# Your First Radio
+# First Radio
 
-This walkthrough uses the bundled `default-radio` tier and works for both Free and Pro.
+This guide uses the bundled `default-radio` tier.
 
-## 1. Add one music file
+## 1. Add a Music File
 
-Copy a ready-to-use OGG Vorbis track into the edition's `tracks/` folder:
+Copy an OGG Vorbis file into `tracks/`:
 
 ```text
 plugins/ProximityRadioFree/tracks/lobby-theme.ogg
 ```
 
-or:
+Using OGG for the first test avoids downloading FFmpeg. MP3, WAV, FLAC, M4A, AAC, Opus, WMA, AIFF, and AIF are converted automatically when `/radio zip` runs.
 
-```text
-plugins/ProximityRadioPro/tracks/lobby-theme.ogg
-```
+## 2. Build the Resource Pack
 
-Use OGG for the first test because it does not need FFmpeg. MP3, WAV, FLAC, M4A, AAC, Opus, WMA, AIFF, and AIF are converted when `/radio zip` runs.
-
-## 2. Build the resource pack
-
-Run this command as an operator or from the console:
+Run as an operator or from the console:
 
 ```text
 /radio zip
 ```
 
-A successful build creates:
+This creates:
 
 ```text
-plugins/<edition>/resourcepack/resourcepack.zip
+plugins/ProximityRadioFree/resourcepack/resourcepack.zip
 ```
 
-The command also creates `tracks.yml`. Track IDs come from normalized filenames, so `lobby-theme.ogg` becomes `lobby_theme`.
+It also updates `tracks.yml`. Track IDs are normalized from filenames, so `lobby-theme.ogg` becomes `lobby_theme`.
 
-## 3. Make the ZIP reachable
+## 3. Configure Hosting
 
 Choose one hosting mode in `config.yml`.
 
 !!! tip "Using ItemsAdder?"
-    Do not configure a second vanilla pack. Follow [Hosting with ItemsAdder](itemsadder-hosting.md): `/radio zip` exports the radio sounds, `/iazip` builds the combined pack, and ItemsAdder sends it. Proximity Radio's own URL remains necessary only as the optional client mod's separate audio source.
+    Skip standalone vanilla delivery and follow [ItemsAdder Hosting](itemsadder-hosting.md): `/radio zip` exports the radio sounds, `/iazip` builds the combined pack, and ItemsAdder sends it to players.
 
-=== "External hosting"
+### External hosting
 
-    Upload `resourcepack.zip` to a web host that returns the ZIP directly, then configure:
+Upload `resourcepack.zip` to a host that returns the file directly, then set:
 
-    ```yaml
-    resource-pack:
-      hosting-mode: EXTERNAL
-      external:
-        url: "https://cdn.example.com/minecraft/resourcepack.zip"
-    ```
+```yaml
+resource-pack:
+  hosting-mode: EXTERNAL
+  external:
+    url: "https://cdn.example.com/minecraft/resourcepack.zip"
+```
 
-=== "Built-in hosting"
+### Built-in hosting
 
-    Let the plugin serve the file and provide the public address players can reach:
+Let the plugin serve the ZIP and set the public address reachable by players:
 
-    ```yaml
-    resource-pack:
-      hosting-mode: BUILTIN
-      builtin:
-        port: 8123
-        public-url: "https://radio.example.com/resourcepack.zip"
-    ```
+```yaml
+resource-pack:
+  hosting-mode: BUILTIN
+  builtin:
+    port: 8123
+    public-url: "https://radio.example.com/resourcepack.zip"
+```
 
-    The `port` is where the plugin listens locally. The `public-url` is the address sent to players. A reverse proxy or port forwarding is normally required for a public server.
+`port` is the local TCP port the plugin binds to. `public-url` is the address sent to players, which usually requires port forwarding or a reverse proxy.
 
-Apply changes:
+Apply the configuration:
 
 ```text
 /radio reload
 ```
 
-## 4. Give and place the radio
+## 4. Give and Place the Radio
 
 ```text
-/radio give YourPlayerName default-radio 1
+/radio give <player> default-radio 1
 ```
 
-Place the radio head on a valid block. Right-click it to open the control menu, select the track, and press play.
+Place the radio head on a block, right-click it to open the control menu, pick `lobby_theme`, and press play.
 
-## 5. Verify a vanilla client
+## 5. Test Playback
 
-Join without the optional mod and accept the server resource pack. Walk away from the radio and confirm that volume changes with distance.
+Join with a vanilla client, accept the resource pack, and walk away from the radio to confirm distance attenuation.
 
 !!! note "Required pack grace period"
-    Without delegated ItemsAdder delivery, a player who declines the required pack or whose download fails is given 20 seconds before being disconnected. Change `resource-pack.required-kick-delay-seconds` if needed. With ItemsAdder delegation, configure ItemsAdder's decline and failure policy instead.
+    Without delegated ItemsAdder delivery, players who decline or fail to download a required pack have 20 seconds before being disconnected. Adjust `resource-pack.required-kick-delay-seconds` in `config.yml` if needed.
 
-## 6. Optional client mod
-
-Install [Proximity Radio Client](https://modrinth.com/mod/proximity-radio-client) to test exact synchronization, seeking, pause, and resume. Vanilla and modded players can use the same radio.
+If you also want to test exact timestamp joining, seeking, pause, and resume, install the optional [Client Mod](client-mod.md).

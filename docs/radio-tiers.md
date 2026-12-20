@@ -1,40 +1,24 @@
 # Radio Tiers
 
-A tier is a YAML file in `plugins/<edition>/radios/`. It defines the item, access rules, playback controls, sound behavior, hologram, particles, protection, and recipe for one radio type.
+Tier files live in `plugins/ProximityRadioFree/radios/` and define item appearance, access rules, playback controls, sound curves, holograms, particles, protection, and crafting recipes.
 
-## Bundled tiers
+## Bundled Tiers
 
-- `default-radio.yml` — normal owner/trusted-player radio with a 32-block default range.
-- `admin-radio.yml` — administrator-controlled radio with a 48-block default range.
+- `default-radio.yml` — owner and trusted-player radio (`32.0`-block default range).
+- `admin-radio.yml` — administrator-controlled radio (`48.0`-block default range).
 
-Free loads only these two exact tiers. Pro can create and load additional tier files.
-
-## Creating a Pro tier
-
-```text
-/radio tier create event-stage
-```
-
-This creates `radios/event-stage.yml` from the default template. Edit it, then run:
-
-```text
-/radio reload
-```
-
-Tier IDs may contain lowercase letters, digits, hyphens, and underscores, up to 64 characters.
-
-## Identity and texture
+## Identity and Texture
 
 ```yaml
 id: default-radio
-display-name: "<gradient:#66ff9e:#d6ff7a>Default Radio</gradient>"
+display-name: "<gradient:#ff4fd8:#36cfff>Default Radio</gradient>"
 
 head:
   texture-type: BASE64
   texture: ""
 ```
 
-`texture-type` accepts `BASE64` or `URL`. A URL must point directly to `textures.minecraft.net`. An empty texture uses the embedded radio appearance.
+`texture-type` accepts `BASE64` or `URL` (direct `textures.minecraft.net` URL). Leave `texture` empty to use the built-in radio texture.
 
 ## Access
 
@@ -44,12 +28,9 @@ access:
   control-permission: "proximityradio.use"
   control: TRUSTED_PLAYERS
   break-owner-only: true
-  allow-connect: true
 ```
 
-`control` accepts `ADMIN_ONLY`, `TRUSTED_PLAYERS`, or `ALL`. Administrative break permission always bypasses owner-only breaking.
-
-`allow-connect` is a Pro-only setting. It lets an owner merge this tier's radios with `/radio connect`. Both radios must have the same tier and be owned by that player. `proximityradio.admin.connect` bypasses ownership and this setting, but never the same-tier requirement. Existing Pro tier files without this key default to `false`. See [Connected Radios](connected-radios.md).
+`control` accepts `ADMIN_ONLY`, `TRUSTED_PLAYERS`, or `ALL`. `proximityradio.admin.break` always bypasses `break-owner-only`.
 
 ## Playback
 
@@ -71,11 +52,10 @@ playback:
   synchronization-alert: true
 ```
 
-`desynchronization-alert` controls chat messages sent to vanilla listeners when their playback no longer matches the radio timeline. `synchronization-alert` independently controls chat messages sent when their playback synchronizes again. Both default to `true`, including for existing tier files where the keys are absent. Player preferences can further suppress either category; see [Controls and Synchronization](controls-sync.md#synchronization-chat-alerts).
-
-These settings affect chat alerts only. They do not hide synchronization information in the radio menu or action bar.
-
-Use explicit track IDs instead of `"*"` to create a restricted station:
+- `desynchronization-alert` controls chat alerts when a vanilla listener falls out of sync with the server timeline.
+- `synchronization-alert` controls chat alerts when playback reaches a shared sync point again.
+- Both default to `true`, including on existing tier files where the keys are omitted, and can be muted per player via `/radio desyncalert` and `/radio syncalert`.
+- Use explicit track IDs instead of `"*"` to restrict a tier to selected tracks:
 
 ```yaml
 allowed-tracks: [lobby_theme, town_news, night_ambience]
@@ -101,9 +81,9 @@ sound:
   maximum-private-volume: 100
 ```
 
-Shared volume belongs to the placed radio. Private volume belongs to a listener globally. Radio range is saved per placed radio and stays separate from both volume values.
+Shared volume is stored per placed radio, personal volume is stored globally per player, and hearing distance is stored per placed radio.
 
-## Hologram and action bar
+## Hologram and Action Bar
 
 ```yaml
 hologram:
@@ -117,15 +97,15 @@ hologram:
   shadow: true
   see-through: false
   lines:
-    - "<gradient:#66ff9e:#d6ff7a><bold>{radio_name}</bold></gradient>"
-    - "<green><bold>{track}</bold></green> <white>{elapsed}/{duration}</white>"
-    - "<gray>Next:</gray> <yellow>{next_track}</yellow>"
+    - "<gradient:#ff4fd8:#36cfff><bold>{radio_name}</bold></gradient>"
+    - "<aqua><bold>{track}</bold></aqua> <white>{elapsed}/{duration}</white>"
+    - "<gray>Next:</gray> <light_purple>{next_track}</light_purple>"
 
 action-bar:
   enabled: true
 ```
 
-Hologram placeholders include:
+Available hologram placeholders:
 
 ```text
 {radio_name} {tier} {state} {track} {artist}
@@ -134,7 +114,7 @@ Hologram placeholders include:
 {loop} {shuffle}
 ```
 
-## Particles and protection
+## Grief Prevention and Particles
 
 ```yaml
 grief-prevention:
@@ -153,13 +133,13 @@ particles:
     particles-per-burst: 3
 ```
 
-Protection also covers the block supporting a floor or wall radio.
+Protection also covers the supporting block under a floor or wall radio.
 
-## Crafting recipe
+## Crafting Recipe
 
 ```yaml
 crafting:
-  enabled: true
+  enabled: false
   ingredients:
     1: "minecraft:iron_ingot"
     2: "minecraft:copper_ingot"
@@ -172,7 +152,7 @@ crafting:
     9: ""
 ```
 
-Slots match a 3×3 crafting table:
+Slots match a 3×3 crafting grid:
 
 ```text
 1 2 3
@@ -180,4 +160,4 @@ Slots match a 3×3 crafting table:
 7 8 9
 ```
 
-Supported prefixes are `minecraft:` and `itemsadder:`/`ia:`. Custom ingredients use exact item matching.
+Supported prefixes are `minecraft:` and `itemsadder:` / `ia:`. Custom ingredients use exact item matching.

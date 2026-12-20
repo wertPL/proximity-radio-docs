@@ -1,58 +1,44 @@
 # Installation
 
-Proximity Radio is a Paper plugin. Players can join with a normal Minecraft client; the client mod is optional.
+Proximity Radio Free runs on Paper servers. Players can join with a normal Minecraft client; the Fabric client mod is optional.
 
 ## Requirements
 
 | Component | Requirement |
 | --- | --- |
-| Server | Paper `1.21.7` and newer |
-| Java | Java `21` |
-| Client | Vanilla Minecraft, or the optional Proximity Radio Client |
-| Optional plugins | ItemsAdder, WorldGuard, and PlaceholderAPI |
+| Server | Paper `1.21.7`–`26.4.1` (and compatible newer Paper builds) |
+| Java | Java `21` on `1.21.x`, Java `25` on `26.x` |
+| Client | Vanilla Minecraft, or optional Proximity Radio Client |
+| Optional plugins | ItemsAdder, WorldGuard, PlaceholderAPI |
 
-Purpur builds based on a compatible Paper version will usually work, but Paper is the primary target. Spigot is not a supported target because the plugin is built against Paper APIs.
+Purpur builds based on a compatible Paper API usually work, though Paper is the tested target. Spigot is not supported.
 
-## Install the plugin
+## Install Steps
 
-1. Stop the Minecraft server.
-2. Put **one** edition JAR into the server's `plugins/` directory:
-    - `ProximityRadioFree-1.1.0.jar`, or
-    - `ProximityRadioPro-1.1.0.jar`.
-3. Start the server once.
-4. Confirm that the console reports `Proximity Radio ... enabled`.
-5. Stop the server before the initial configuration.
+1. Stop the server.
+2. Place `ProximityRadioFree-1.1.2.jar` into `plugins/`.
+3. Start the server once so default configuration and folders are generated.
+4. Check the console for `Proximity Radio Free enabled`.
+5. Stop the server before editing initial settings.
 
-!!! danger "Do not install Free and Pro together"
-    Both editions register `/radio` and are not designed to run together. Choose one edition per server.
+## Data Folder
 
-## Data folder
-
-Free stores its files in:
+All files are stored in:
 
 ```text
 plugins/ProximityRadioFree/
 ```
 
-Pro stores them in:
+The `tracks/`, `radios/`, `resourcepack/`, `cache/`, `tools/`, and `data/` folders are created on startup.
 
-```text
-plugins/ProximityRadioPro/
-```
+## Optional Dependencies
 
-The `tracks/`, `radios/`, and `resourcepack/` directories are created inside that folder. When upgrading, stop the server before copying data from the Free folder to the Pro folder.
+Install any of these alongside Proximity Radio before enabling their integration:
 
-## Optional dependencies
+- **WorldGuard** — build checks plus `proximity-radio-place`, `proximity-radio-use`, and `proximity-radio-break` flags.
+- **PlaceholderAPI** — exposes `%proximityradio_*%` placeholders for nearby radios and playback state.
+- **ItemsAdder** — supports exact custom crafting ingredients and combined resource-pack delivery. If ItemsAdder owns your pack delivery, continue to [ItemsAdder Hosting](itemsadder-hosting.md) after the first start.
 
-Install these like normal Paper plugins before enabling their integration:
+## Next Step
 
-- **WorldGuard** — build checks plus separate place, use, and break flags.
-- **PlaceholderAPI** — exposes nearby-radio and playback placeholders.
-
-ItemsAdder provides exact custom crafting ingredients and can own one combined hosted resource pack. Both Free and Pro export the radio sound namespace and support delegated pack delivery.
-
-For a combined pack, continue to [Hosting with ItemsAdder](itemsadder-hosting.md) after the first server start.
-
-## Next step
-
-Continue to [Your First Radio](first-radio.md) to add music, build the pack, and place a radio.
+Continue to [First Radio](first-radio.md) to add a track, build the pack, and place your first radio.

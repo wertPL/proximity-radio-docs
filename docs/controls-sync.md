@@ -1,68 +1,66 @@
-# Controls and Synchronization
+# Controls and Sync
 
-The server owns radio state. Every control action updates one shared radio, while each client receives the best playback method it supports.
+The server tracks the playback state of every placed radio and delivers vanilla sounds or mod commands depending on what each listener supports.
 
-## Radio menu
+## Radio Menu
 
-Depending on tier settings and access, the native menu can provide:
+Depending on tier settings and player permissions, the menu provides:
 
 - play, pause, resume, and stop;
 - previous and next track;
 - direct track selection;
-- loop or shuffle;
+- loop and shuffle;
 - queue management;
 - shared radio volume;
 - personal listener volume;
 - hearing distance;
-- accurate seek controls for compatible clients.
+- accurate seeking for modded clients.
 
-Tier settings can independently hide or lock playback actions. See [Radio Tiers](radio-tiers.md).
+Tier files control which playback actions are enabled. See [Radio Tiers](radio-tiers.md).
 
-## Access modes
+## Access Modes
 
-| Mode | Who controls the radio? |
+| Mode | Who can control the radio |
 | --- | --- |
-| `ADMIN_ONLY` | Players with administrative control permission |
-| `TRUSTED_PLAYERS` | Owner plus players trusted for that specific placed radio |
-| `ALL` | Anyone who passes the tier's control permission |
+| `ADMIN_ONLY` | Players with `proximityradio.admin.control` |
+| `TRUSTED_PLAYERS` | Radio owner plus players trusted for that radio |
+| `ALL` | Anyone who passes the tier's `control-permission` |
 
-Trusted-player radios receive a five-character ID. Owners use that ID with `/radio trust` to list, add, or remove trusted players.
+Trusted-player radios have a five-character ID shown in the menu. Owners manage trust with `/radio trust <radio-id> list|add|remove`.
 
-## Mixed vanilla and modded listeners
+## Mixed Vanilla and Modded Listeners
 
-Players with the optional client can join a currently playing radio at the exact server position. Vanilla resource-pack sounds cannot begin at an arbitrary timestamp, so each tier chooses a fallback:
+Modded clients join an active track at the exact server timestamp. Vanilla resource-pack sounds always start from `0:00`, so each tier configures a fallback:
 
-| `vanilla-join-behavior` | Result |
+| `vanilla-join-behavior` | Behavior |
 | --- | --- |
-| `PLAY_FROM_START` | The entering vanilla player hears the active track from its beginning until the next global change. |
-| `RESTART_TRACK` | The current track restarts for every listener. |
-| `WAIT_FOR_SYNC` | The entering vanilla player remains silent until the next full track start. |
+| `PLAY_FROM_START` | The entering vanilla player hears the track from the start until the next global change. |
+| `RESTART_TRACK` | Restarts the current track for all listeners. |
+| `WAIT_FOR_SYNC` | Keeps the entering vanilla player silent until the next full track start. |
 
-## Actions that synchronize everyone
+## Shared Synchronization Points
 
-Skipping, selecting another track, stopping, or starting a full track creates a common synchronization point for vanilla and modded listeners.
+Skipping, selecting another track, stopping, or starting a track from the beginning synchronizes both vanilla and modded listeners. Seeking only moves modded clients immediately; when vanilla listeners are nearby, the menu asks for confirmation first.
 
-Seeking is different: modded listeners can move immediately, but vanilla listeners cannot. When vanilla listeners are nearby, the UI requests confirmation and shows the next synchronization state.
+## Synchronization Chat Alerts
 
-## Synchronization chat alerts
+Vanilla listeners can receive two separate chat alert categories:
 
-Vanilla listeners can receive two independent kinds of chat alert:
+- desynchronization alerts when local playback no longer matches the server timeline;
+- synchronization alerts when playback returns to a shared sync point.
 
-- desynchronization alerts when their local playback cannot match the server timeline;
-- synchronization alerts when playback reaches a shared synchronization point again.
-
-Both preferences default to enabled. Players can change their global, persistent preferences with:
+Both default to enabled. Players can toggle their persistent global preference with:
 
 ```text
 /radio desyncalert on|off
 /radio syncalert on|off
 ```
 
-Each tier can also enable or disable either alert category with `playback.desynchronization-alert` and `playback.synchronization-alert`. An alert is sent only when both the tier setting and the player's matching preference are enabled.
+Tiers can also control each category with `playback.desynchronization-alert` and `playback.synchronization-alert`. An alert is sent only when both the tier setting and the player's matching preference are enabled.
 
-`/radio mute` and `/radio streamermode` temporarily suppress both kinds of chat alert while radio audio is muted. They do not change either saved alert preference. These controls affect chat only: radio-menu synchronization details and the action bar remain available according to their normal settings.
+`/radio mute` and `/radio streamermode` temporarily suppress both chat alerts while muted without overwriting saved preferences. Menu status and action-bar displays remain unaffected.
 
-## Positional behavior
+## Positional Audio
 
 ```yaml
 sound:
@@ -72,15 +70,14 @@ sound:
   falloff: LINEAR
 ```
 
-- `proximity` enables distance-based playback.
-- `directional-audio` moves audio between left and right based on radio direction.
-- Set `directional-audio: false` to preserve distance attenuation while centering audio.
+- `proximity` enables distance-based attenuation.
+- `directional-audio` pans sound left/right based on direction to the radio.
+- Set `directional-audio: false` to keep distance attenuation centered.
 - `falloff` accepts `LINEAR`, `SMOOTH`, or `NONE`.
 
-The optional client reproduces configured falloff more accurately. Vanilla playback still follows Minecraft's native positional sound rules.
+The client mod applies the configured falloff curve directly; vanilla playback follows Minecraft's built-in positional sound curve.
 
-## Empty areas and restarts
+## Empty Areas and Restarts
 
-`pause-when-empty` can pause a radio when no listeners remain inside `empty-check-radius`.
-
-`disable-on-server-restart: true` leaves a placed radio stopped after restart. Set it to `false` to restore the saved playing state and position.
+- `pause-when-empty: true` pauses a radio when no players are inside `empty-check-radius`.
+- `disable-on-server-restart: true` leaves radios stopped after restart; `false` restores playback state and position.

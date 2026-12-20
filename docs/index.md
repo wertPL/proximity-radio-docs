@@ -1,83 +1,56 @@
-<section class="radio-hero">
-  <div class="hero-copy">
-    <span class="hero-kicker">Spatial music for Minecraft</span>
-    <h1>Make the world sound alive.</h1>
-    <p class="hero-lead">
-      Place a radio, choose a track, and nearby players will hear it from that location.
-      Vanilla players use the server resource pack. Players with the optional mod also get
-      exact seeking, pause, and resume controls.
-    </p>
-    <div class="hero-actions">
-      <a class="md-button md-button--primary" href="installation/">Install the plugin</a>
-      <a class="md-button" href="audio-resource-pack/">Build your first pack</a>
-    </div>
-  </div>
-  <div class="signal-card" aria-label="Radio signal preview">
-    <div class="signal-card__top">
-      <span>Proximity Radio</span>
-      <span class="live-dot">On air</span>
-    </div>
-    <div class="signal-card__art">
-      <img src="assets/radio-logo.png" alt="Proximity Radio logo">
-    </div>
-    <div class="waveform" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </div>
-  </div>
-</section>
+# Proximity Radio
 
-<div class="quick-facts">
-  <div class="quick-fact"><strong>Paper 1.21.7 and newer</strong><span>Paper is the supported server platform</span></div>
-  <div class="quick-fact"><strong>Java 21</strong><span>Required by the plugin and server</span></div>
-  <div class="quick-fact"><strong>Vanilla + optional mod</strong><span>One radio system for mixed clients</span></div>
+Proximity Radio lets you place physical radios in Minecraft and play custom music with distance-based volume. Vanilla players receive a generated resource pack and hear positional Minecraft sounds; players using the optional Fabric client mod also get exact timestamp joining, seeking, pause, and resume controls.
+
+<div class="action-row">
+  <a class="btn btn-primary" href="installation.md">Installation</a>
+  <a class="btn btn-secondary" href="first-radio.md">First Radio</a>
+  <a class="btn btn-secondary" href="commands-permissions.md">Command Reference</a>
 </div>
 
-## How playback works
+## Quick Start
 
-The server keeps one playback state for each radio. It sends normal Minecraft sounds to vanilla players and timestamped audio commands to players using the mod.
+Drop one or more audio files into `plugins/ProximityRadioFree/tracks/`, build the resource pack, configure its public URL in `config.yml`, reload, and give yourself a radio:
 
-<div class="feature-grid">
-  <article class="feature-card">
-    <h3>Vanilla listeners</h3>
-    <p>Receive a generated Minecraft resource pack and hear native positional sounds without installing anything locally.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Players with the mod</h3>
-    <p>The optional Fabric client can join at the current timestamp and supports seeking, pause, and resume.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Physical radios</h3>
-    <p>Place textured radio heads, define hearing distance, protect ownership, show holograms, and control playback through native dialogs.</p>
-  </article>
-  <article class="feature-card">
-    <h3>Server settings</h3>
-    <p>Tiers control permissions, recipes, range, holograms, particles, protection, and the available tracks.</p>
-  </article>
-</div>
+```text
+/radio zip
+/radio reload
+/radio give <player> default-radio 1
+```
 
-## From audio file to in-game radio
+Place the radio head on a block, right-click it to open the menu, pick a track, and press play.
 
-<div class="flow-line">
-  <div class="flow-step"><strong>Add tracks</strong><span>Drop OGG, MP3, WAV, FLAC, or another supported format into the tracks folder.</span></div>
-  <div class="flow-step"><strong>Build the pack</strong><span>Run <code>/radio zip</code> to validate, convert, index, and package the library.</span></div>
-  <div class="flow-step"><strong>Publish it</strong><span>Use the built-in host, a direct external ZIP URL, or delegate one combined pack to ItemsAdder.</span></div>
-  <div class="flow-step"><strong>Place a radio</strong><span>Give a tier item, place it, select a track, and let proximity playback handle listeners.</span></div>
-</div>
+## Overview
 
-## Choose your edition
+| Component | How it works |
+| --- | --- |
+| [Tracks and Pack](audio-resource-pack.md) | Scans `tracks/`, converts non-OGG formats with FFmpeg when needed, writes `tracks.yml`, and packages `resourcepack.zip`. |
+| [ItemsAdder Hosting](itemsadder-hosting.md) | Exports the `proximityradio` sound namespace into ItemsAdder so one combined pack is built and delivered. |
+| [Controls and Sync](controls-sync.md) | Native menu controls, access modes, `vanilla-join-behavior`, and persistent sync/desync chat alert toggles. |
+| [Client Mod](client-mod.md) | Optional Fabric mod for `1.21.7–1.21.11` and `26.1–26.4.1` adding exact timestamp joining, seeking, pause, and resume. |
+| [Radio Tiers](radio-tiers.md) | Two bundled tiers (`default-radio.yml` and `admin-radio.yml`) controlling permissions, sound, hologram, particles, protection, and crafting. |
+| [Integrations](integrations.md) | Optional WorldGuard flags, PlaceholderAPI placeholders, ItemsAdder pack merging, and exact custom crafting ingredients. |
 
-<div class="edition-grid">
-  <article class="edition-card">
-    <h3>Free</h3>
-    <p>Includes the Default and Admin tiers, up to 12 tracks, a six-minute limit per track, and support for the optional client mod.</p>
-  </article>
-  <article class="edition-card edition-card--pro">
-    <h3>Pro</h3>
-    <p>Build unlimited music libraries, create fully configurable tiers, and synchronize multiple speakers as one connected radio group.</p>
-  </article>
-</div>
+## Edition Limits
 
-[Compare Free and Pro →](editions.md){ .md-button }
+- Two bundled radio tiers: `default-radio` and `admin-radio`.
+- Up to 12 tracks in `tracks/`.
+- Maximum track duration: 6 minutes.
 
-!!! tip "Quick setup"
-    Follow [Installation](installation.md), then [Your First Radio](first-radio.md). The quick path takes you from an empty server to a working radio pack without requiring the client mod.
+## Data Layout
+
+```text
+plugins/ProximityRadioFree/
+├── config.yml
+├── messages.yml
+├── tracks.yml
+├── tracks/
+├── radios/
+│   ├── default-radio.yml
+│   └── admin-radio.yml
+├── resourcepack/
+│   └── resourcepack.zip
+├── cache/
+├── tools/
+└── data/
+```
